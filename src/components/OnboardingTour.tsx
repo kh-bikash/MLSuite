@@ -8,19 +8,19 @@ const STORAGE_KEY = "mli_tour_v1";
 const steps = [
   {
     title: "Welcome to ML Inspector AI",
-    body: "Five focused tools for AI engineers — one calm workspace. Let's take a 30-second tour.",
+    body: "Eleven browser tools for ML engineers — one calm workspace. Let's take a short tour.",
   },
   {
-    title: "Five independent apps",
-    body: "Experiment Analyst, Bias Auditor, RAG Debugger, Model Cards, and Prompt Tester. Each has its own data and AI pipeline.",
+    title: "Eleven practical tools",
+    body: "Analyze logs and datasets, check RAG grounding, compare results, estimate costs, and draft documentation.",
   },
   {
     title: "Benchmark Suite",
-    body: "Define multi-model, multi-task benchmarks. Run them once and get a calibrated leaderboard with strengths and weaknesses.",
+    body: "Paste model responses and reference answers to build a reproducible token-overlap leaderboard.",
   },
   {
-    title: "Audit trail & exports",
-    body: "Every create, run, and delete is recorded. Export your whole workspace as JSON or CSV from Settings whenever you need.",
+    title: "Examples and downloads",
+    body: "Every tool starts with an editable example. Download the result as Markdown when you want to keep it.",
   },
   {
     title: "Move at the speed of thought",

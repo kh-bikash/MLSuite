@@ -34,18 +34,18 @@ import { ThreeBackground } from "./ThreeBackground";
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { group: "Apps" as const },
-  { to: "/experiments", label: "Experiment Analyst", icon: Activity },
-  { to: "/datasets", label: "Bias Auditor", icon: ShieldCheck },
-  { to: "/rag", label: "RAG Debugger", icon: Network },
-  { to: "/model-cards", label: "Model Cards", icon: FileText },
-  { to: "/prompts", label: "Prompt Tester", icon: FlaskConical },
-  { to: "/benchmarks", label: "Benchmarks", icon: Gauge },
+  { slug: "experiments", label: "Experiment Analyst", icon: Activity },
+  { slug: "datasets", label: "Bias Auditor", icon: ShieldCheck },
+  { slug: "rag", label: "RAG Debugger", icon: Network },
+  { slug: "model-cards", label: "Model Cards", icon: FileText },
+  { slug: "prompts", label: "Prompt Tester", icon: FlaskConical },
+  { slug: "benchmarks", label: "Benchmarks", icon: Gauge },
   { group: "RAG & Models" as const },
-  { to: "/chunking", label: "Chunking Simulator", icon: Scissors },
-  { to: "/embeddings", label: "Embedding Comparator", icon: Layers },
-  { to: "/costs", label: "Cost Estimator", icon: DollarSign },
-  { to: "/finetune", label: "Fine-tune Readiness", icon: GraduationCap },
-  { to: "/audit-reports", label: "Audit Reports", icon: ClipboardCheck },
+  { slug: "chunking", label: "Chunking Simulator", icon: Scissors },
+  { slug: "embeddings", label: "Embedding Comparator", icon: Layers },
+  { slug: "costs", label: "Cost Estimator", icon: DollarSign },
+  { slug: "finetune", label: "Fine-tune Readiness", icon: GraduationCap },
+  { slug: "audit-reports", label: "Audit Reports", icon: ClipboardCheck },
   { group: "Workspace" as const },
   { to: "/reports", label: "Reports", icon: FileText },
   { to: "/audit", label: "Audit Trail", icon: History },
@@ -125,6 +125,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                 >
                   {item.group}
                 </div>
+              ) : "slug" in item ? (
+                <Link
+                  key={item.slug}
+                  to="/tools/workbench/$slug"
+                  params={{ slug: item.slug }}
+                  className={`group mx-1 my-0.5 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${
+                    pathname === `/tools/workbench/${item.slug}`
+                      ? "bg-secondary font-medium text-foreground"
+                      : "text-ink-soft hover:bg-secondary/60 hover:text-foreground"
+                  }`}
+                >
+                  <item.icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </Link>
               ) : (
                 <Link
                   key={item.to}

@@ -53,6 +53,8 @@ import { Route as AuthenticatedRagIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedRagIdRouteImport } from './routes/_authenticated/rag.$id'
 import { Route as AuthenticatedRagNewRouteImport } from './routes/_authenticated/rag.new'
 import { Route as ShareBenchmarksTokenRouteImport } from './routes/share.benchmarks.$token'
+import { Route as ToolsWorkbenchIndexRouteImport } from './routes/tools.workbench.index'
+import { Route as ToolsWorkbenchSlugRouteImport } from './routes/tools.workbench.$slug'
 import { Route as AuthenticatedBenchmarksIdIndexRouteImport } from './routes/_authenticated/benchmarks.$id.index'
 import { Route as AuthenticatedPromptsIdIndexRouteImport } from './routes/_authenticated/prompts.$id.index'
 import { Route as AuthenticatedBenchmarksIdRunsRunIdRouteImport } from './routes/_authenticated/benchmarks.$id.runs.$runId'
@@ -299,6 +301,16 @@ const ShareBenchmarksTokenRoute = ShareBenchmarksTokenRouteImport.update({
   path: '/share/benchmarks/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsWorkbenchIndexRoute = ToolsWorkbenchIndexRouteImport.update({
+  id: '/tools/workbench/',
+  path: '/tools/workbench/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsWorkbenchSlugRoute = ToolsWorkbenchSlugRouteImport.update({
+  id: '/tools/workbench/$slug',
+  path: '/tools/workbench/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedBenchmarksIdIndexRoute =
   AuthenticatedBenchmarksIdIndexRouteImport.update({
     id: '/benchmarks/$id/',
@@ -357,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/rag/$id': typeof AuthenticatedRagIdRoute
   '/rag/new': typeof AuthenticatedRagNewRoute
   '/share/benchmarks/$token': typeof ShareBenchmarksTokenRoute
+  '/tools/workbench/$slug': typeof ToolsWorkbenchSlugRoute
   '/audit-reports/': typeof AuthenticatedAuditReportsIndexRoute
   '/benchmarks/': typeof AuthenticatedBenchmarksIndexRoute
   '/chunking/': typeof AuthenticatedChunkingIndexRoute
@@ -368,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/model-cards/': typeof AuthenticatedModelCardsIndexRoute
   '/prompts/': typeof AuthenticatedPromptsIndexRoute
   '/rag/': typeof AuthenticatedRagIndexRoute
+  '/tools/workbench/': typeof ToolsWorkbenchIndexRoute
   '/benchmarks/$id/': typeof AuthenticatedBenchmarksIdIndexRoute
   '/prompts/$id/': typeof AuthenticatedPromptsIdIndexRoute
   '/benchmarks/$id/runs/$runId': typeof AuthenticatedBenchmarksIdRunsRunIdRoute
@@ -406,6 +420,7 @@ export interface FileRoutesByTo {
   '/rag/$id': typeof AuthenticatedRagIdRoute
   '/rag/new': typeof AuthenticatedRagNewRoute
   '/share/benchmarks/$token': typeof ShareBenchmarksTokenRoute
+  '/tools/workbench/$slug': typeof ToolsWorkbenchSlugRoute
   '/audit-reports': typeof AuthenticatedAuditReportsIndexRoute
   '/benchmarks': typeof AuthenticatedBenchmarksIndexRoute
   '/chunking': typeof AuthenticatedChunkingIndexRoute
@@ -417,6 +432,7 @@ export interface FileRoutesByTo {
   '/model-cards': typeof AuthenticatedModelCardsIndexRoute
   '/prompts': typeof AuthenticatedPromptsIndexRoute
   '/rag': typeof AuthenticatedRagIndexRoute
+  '/tools/workbench': typeof ToolsWorkbenchIndexRoute
   '/benchmarks/$id': typeof AuthenticatedBenchmarksIdIndexRoute
   '/prompts/$id': typeof AuthenticatedPromptsIdIndexRoute
   '/benchmarks/$id/runs/$runId': typeof AuthenticatedBenchmarksIdRunsRunIdRoute
@@ -457,6 +473,7 @@ export interface FileRoutesById {
   '/_authenticated/rag/$id': typeof AuthenticatedRagIdRoute
   '/_authenticated/rag/new': typeof AuthenticatedRagNewRoute
   '/share/benchmarks/$token': typeof ShareBenchmarksTokenRoute
+  '/tools/workbench/$slug': typeof ToolsWorkbenchSlugRoute
   '/_authenticated/audit-reports/': typeof AuthenticatedAuditReportsIndexRoute
   '/_authenticated/benchmarks/': typeof AuthenticatedBenchmarksIndexRoute
   '/_authenticated/chunking/': typeof AuthenticatedChunkingIndexRoute
@@ -468,6 +485,7 @@ export interface FileRoutesById {
   '/_authenticated/model-cards/': typeof AuthenticatedModelCardsIndexRoute
   '/_authenticated/prompts/': typeof AuthenticatedPromptsIndexRoute
   '/_authenticated/rag/': typeof AuthenticatedRagIndexRoute
+  '/tools/workbench/': typeof ToolsWorkbenchIndexRoute
   '/_authenticated/benchmarks/$id/': typeof AuthenticatedBenchmarksIdIndexRoute
   '/_authenticated/prompts/$id/': typeof AuthenticatedPromptsIdIndexRoute
   '/_authenticated/benchmarks/$id/runs/$runId': typeof AuthenticatedBenchmarksIdRunsRunIdRoute
@@ -508,6 +526,7 @@ export interface FileRouteTypes {
     | '/rag/$id'
     | '/rag/new'
     | '/share/benchmarks/$token'
+    | '/tools/workbench/$slug'
     | '/audit-reports/'
     | '/benchmarks/'
     | '/chunking/'
@@ -519,6 +538,7 @@ export interface FileRouteTypes {
     | '/model-cards/'
     | '/prompts/'
     | '/rag/'
+    | '/tools/workbench/'
     | '/benchmarks/$id/'
     | '/prompts/$id/'
     | '/benchmarks/$id/runs/$runId'
@@ -557,6 +577,7 @@ export interface FileRouteTypes {
     | '/rag/$id'
     | '/rag/new'
     | '/share/benchmarks/$token'
+    | '/tools/workbench/$slug'
     | '/audit-reports'
     | '/benchmarks'
     | '/chunking'
@@ -568,6 +589,7 @@ export interface FileRouteTypes {
     | '/model-cards'
     | '/prompts'
     | '/rag'
+    | '/tools/workbench'
     | '/benchmarks/$id'
     | '/prompts/$id'
     | '/benchmarks/$id/runs/$runId'
@@ -607,6 +629,7 @@ export interface FileRouteTypes {
     | '/_authenticated/rag/$id'
     | '/_authenticated/rag/new'
     | '/share/benchmarks/$token'
+    | '/tools/workbench/$slug'
     | '/_authenticated/audit-reports/'
     | '/_authenticated/benchmarks/'
     | '/_authenticated/chunking/'
@@ -618,6 +641,7 @@ export interface FileRouteTypes {
     | '/_authenticated/model-cards/'
     | '/_authenticated/prompts/'
     | '/_authenticated/rag/'
+    | '/tools/workbench/'
     | '/_authenticated/benchmarks/$id/'
     | '/_authenticated/prompts/$id/'
     | '/_authenticated/benchmarks/$id/runs/$runId'
@@ -633,6 +657,8 @@ export interface RootRouteChildren {
   ToolsGradientDescentRoute: typeof ToolsGradientDescentRoute
   ToolsPromptBuilderRoute: typeof ToolsPromptBuilderRoute
   ShareBenchmarksTokenRoute: typeof ShareBenchmarksTokenRoute
+  ToolsWorkbenchSlugRoute: typeof ToolsWorkbenchSlugRoute
+  ToolsWorkbenchIndexRoute: typeof ToolsWorkbenchIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -945,6 +971,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShareBenchmarksTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/workbench/': {
+      id: '/tools/workbench/'
+      path: '/tools/workbench'
+      fullPath: '/tools/workbench/'
+      preLoaderRoute: typeof ToolsWorkbenchIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/workbench/$slug': {
+      id: '/tools/workbench/$slug'
+      path: '/tools/workbench/$slug'
+      fullPath: '/tools/workbench/$slug'
+      preLoaderRoute: typeof ToolsWorkbenchSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/benchmarks/$id/': {
       id: '/_authenticated/benchmarks/$id/'
       path: '/benchmarks/$id'
@@ -1075,6 +1115,8 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsGradientDescentRoute: ToolsGradientDescentRoute,
   ToolsPromptBuilderRoute: ToolsPromptBuilderRoute,
   ShareBenchmarksTokenRoute: ShareBenchmarksTokenRoute,
+  ToolsWorkbenchSlugRoute: ToolsWorkbenchSlugRoute,
+  ToolsWorkbenchIndexRoute: ToolsWorkbenchIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

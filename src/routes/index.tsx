@@ -48,95 +48,106 @@ export const Route = createFileRoute("/")({
 const apps = [
   {
     num: "01",
+    slug: "experiments",
     icon: Activity,
     name: "Experiment Failure Analyst",
-    desc: "Root-cause failed training runs in seconds.",
+    desc: "Find known failure signals in training logs.",
     tag: "Core",
   },
   {
     num: "02",
+    slug: "datasets",
     icon: ShieldCheck,
     name: "Dataset Bias Auditor",
-    desc: "Surface bias, leakage, and risk before launch.",
+    desc: "Profile missing data, imbalance, and review flags.",
     tag: "Core",
   },
   {
     num: "03",
+    slug: "rag",
     icon: Network,
     name: "RAG Pipeline Debugger",
-    desc: "Diagnose retrieval, grounding, hallucinations.",
+    desc: "Check answer grounding against retrieved passages.",
     tag: "Core",
   },
   {
     num: "04",
+    slug: "model-cards",
     icon: FileText,
     name: "Model Card Generator",
-    desc: "Ship compliant documentation in one click.",
+    desc: "Draft a model card from facts you provide.",
     tag: "Core",
   },
   {
     num: "05",
+    slug: "prompts",
     icon: FlaskConical,
     name: "Prompt Regression Tester",
-    desc: "Unit tests for prompts across frontier models.",
+    desc: "Check supplied responses for required and forbidden text.",
     tag: "Core",
   },
   {
     num: "06",
+    slug: "benchmarks",
     icon: Gauge,
     name: "Benchmark Suite",
-    desc: "Score models across tasks. Share read-only reports.",
+    desc: "Score supplied responses against reference answers.",
     tag: "Core",
   },
   {
     num: "07",
+    slug: "chunking",
     icon: Scissors,
     name: "Chunking Strategy Simulator",
-    desc: "Compare chunking strategies, send winners to RAG.",
+    desc: "Compare four chunking strategies for a query.",
     tag: "New",
   },
   {
     num: "08",
+    slug: "embeddings",
     icon: GitCompare,
     name: "Embedding Model Comparator",
-    desc: "Precision, recall, MRR, nDCG across providers.",
+    desc: "Score vectors from real models with retrieval metrics.",
     tag: "New",
   },
   {
     num: "09",
+    slug: "costs",
     icon: DollarSign,
     name: "LLM Cost Estimator",
-    desc: "Right-size models by cost, quality, and latency.",
+    desc: "Compare monthly costs using rates you enter.",
     tag: "New",
   },
   {
     num: "10",
+    slug: "finetune",
     icon: Cpu,
     name: "Fine-tuning Readiness",
-    desc: "Decide if your task actually needs fine-tuning.",
+    desc: "Check whether prompting, RAG, or tuning comes next.",
     tag: "New",
   },
   {
     num: "11",
+    slug: "audit-reports",
     icon: ClipboardCheck,
     name: "AI Product Audit Report",
-    desc: "Boardroom-ready PDF with risk and governance scores.",
+    desc: "Draft a reviewable AI product self-assessment.",
     tag: "New",
   },
 ];
 
 const features = [
-  { icon: Command, title: "Command palette", desc: "Jump anywhere with ⌘K." },
-  { icon: Zap, title: "AI Copilot", desc: "Structured reasoning tuned per app." },
-  { icon: Lock, title: "Audit trail", desc: "Every action logged. Searchable, exportable." },
-  { icon: History, title: "Versioned runs", desc: "Compare, share, and export anywhere." },
+  { icon: Command, title: "Direct access", desc: "Open all eleven workspace tools without signing in." },
+  { icon: Zap, title: "Immediate results", desc: "Run transparent checks and calculations in your browser." },
+  { icon: Lock, title: "Local input", desc: "The browser tools do not send your input to an AI service." },
+  { icon: History, title: "Download results", desc: "Keep a Markdown copy of your analysis or report." },
 ];
 
 const stats = [
   { v: "14", l: "tools to explore" },
-  { v: "100%", l: "your data" },
-  { v: "<2s", l: "AI verdicts" },
-  { v: "∞", l: "test cases" },
+  { v: "11", l: "browser workbench tools" },
+  { v: "3", l: "quick tools" },
+  { v: "0", l: "API keys needed" },
 ];
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -256,12 +267,12 @@ function Landing() {
             <a href="#features" className="story-link transition hover:text-foreground">
               Features
             </a>
-            <Link to="/auth" className="story-link transition hover:text-foreground">
+            <Link to="/tools/workbench" className="story-link transition hover:text-foreground">
               Sign in
             </Link>
           </nav>
           <Link
-            to="/auth"
+            to="/tools/workbench"
             className="group inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-[13px] font-medium text-primary-foreground transition hover:opacity-90"
           >
             Get started
@@ -321,8 +332,8 @@ function Landing() {
             transition={{ duration: 0.7, delay: 0.9 }}
             className="mx-auto mt-7 max-w-xl text-[17px] leading-relaxed text-ink-soft"
           >
-            Eleven workspace applications and three free browser tools for ML engineers, AI researchers,
-            and product teams.
+            Eleven browser workbench tools and three quick utilities for ML engineers, AI researchers,
+            and product teams. No account required.
           </motion.p>
 
           <motion.div
@@ -332,7 +343,7 @@ function Landing() {
             className="mt-10 flex flex-wrap items-center justify-center gap-3"
           >
             <Link
-              to="/auth"
+              to="/tools/workbench"
               className="group inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-elegant transition hover:shadow-lg hover:-translate-y-0.5"
             >
               Open the workspace
@@ -369,8 +380,8 @@ function Landing() {
         <div className="rounded-2xl border border-border bg-surface/90 p-6 md:p-8">
           <h2 className="text-xl font-semibold tracking-tight">Start with one question.</h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-soft">
-            Paste a training log to investigate a failed run, upload a CSV to check for data bias,
-            or enter a prompt to compare its results. Your saved work appears in the workspace after you sign in.
+            Paste a training log to investigate a failed run, inspect CSV data, or compare model
+            responses. Open a tool, edit its example, and download the result.
           </p>
           <a href="#free-tools" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
             Try the free tools <ArrowRight className="h-4 w-4" />
@@ -432,13 +443,12 @@ function Landing() {
               Eleven disciplines, one workspace.
             </h2>
             <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-[11px] font-medium text-accent">
-              <Sparkles className="h-3 w-3" /> 5 new tools — Chunking, Embeddings, Cost,
-              Fine-tuning, Audit
+              <Sparkles className="h-3 w-3" /> All eleven open without an account
             </div>
           </div>
           <p className="max-w-sm text-[15px] text-ink-soft">
-            Each app is its own product, with its own pipeline. Shared auth, projects, audit, and
-            command palette.
+            Each tool opens with an editable example and runs locally. Results explain what was measured
+            and where human review is still needed.
           </p>
         </Reveal>
 
@@ -478,7 +488,7 @@ function Landing() {
                   </div>
                 </div>
                 <h3 className="relative mt-8 text-[17px] font-semibold tracking-tight">
-                  <Link to="/auth" className="after:absolute after:inset-0 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <Link to="/tools/workbench/$slug" params={{ slug: app.slug }} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                     {app.name}
                   </Link>
                 </h3>
@@ -553,7 +563,7 @@ function Landing() {
           >
             Ready when you are.
           </motion.h2>
-          <p className="mx-auto mt-4 max-w-md text-ink-soft">Onboarding takes under a minute.</p>
+          <p className="mx-auto mt-4 max-w-md text-ink-soft">Choose a tool and edit its example to begin.</p>
           <motion.div
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
@@ -561,7 +571,7 @@ function Landing() {
             className="mt-8 inline-block"
           >
             <Link
-              to="/auth"
+              to="/tools/workbench"
               className="group inline-flex items-center gap-1.5 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-elegant transition hover:shadow-lg"
             >
               Open the workspace{" "}
@@ -574,8 +584,8 @@ function Landing() {
       <footer className="border-t border-border bg-background/60 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 text-xs text-ink-soft">
           <span>© {new Date().getFullYear()} ML Inspector AI</span>
-          <Link to="/auth" className="transition hover:text-foreground">
-            Sign in
+          <Link to="/tools/workbench" className="transition hover:text-foreground">
+            Open tools
           </Link>
         </div>
       </footer>

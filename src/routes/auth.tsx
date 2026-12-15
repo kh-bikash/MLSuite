@@ -102,6 +102,13 @@ function AuthPage() {
             <p className="mt-1.5 text-sm text-ink-soft">{subheading}</p>
           </motion.div>
 
+          <Link
+            to="/tools/workbench"
+            className="mt-6 block rounded-xl border border-border bg-secondary/50 p-4 text-sm font-medium hover:bg-secondary"
+          >
+            Open the 11 browser tools without signing in →
+          </Link>
+
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {mode === "signup" && (
               <div className="space-y-1.5">

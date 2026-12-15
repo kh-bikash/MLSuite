@@ -185,7 +185,8 @@ function Dashboard() {
               transition={{ duration: 0.35, delay: i * 0.04 }}
             >
               <Link
-                to={app.to}
+                to="/tools/workbench/$slug"
+                params={{ slug: app.to.slice(1) }}
                 className="card-elevated group block p-6 transition hover:shadow-pop"
               >
                 <div className="flex items-start justify-between">

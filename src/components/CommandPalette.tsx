@@ -27,23 +27,23 @@ import {
 
 const items = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, group: "Navigate" },
-  { to: "/experiments", label: "Experiment Failure Analyst", icon: Activity, group: "Apps" },
-  { to: "/datasets", label: "Dataset Bias Auditor", icon: ShieldCheck, group: "Apps" },
-  { to: "/rag", label: "RAG Pipeline Debugger", icon: Network, group: "Apps" },
-  { to: "/model-cards", label: "Model Card Generator", icon: FileText, group: "Apps" },
-  { to: "/prompts", label: "Prompt Regression Tester", icon: FlaskConical, group: "Apps" },
-  { to: "/benchmarks", label: "Benchmark Suite", icon: Gauge, group: "Apps" },
-  { to: "/chunking", label: "Chunking Strategy Simulator", icon: Scissors, group: "RAG & Models" },
-  { to: "/embeddings", label: "Embedding Model Comparator", icon: Layers, group: "RAG & Models" },
-  { to: "/costs", label: "LLM Cost Estimator", icon: DollarSign, group: "RAG & Models" },
+  { slug: "experiments", label: "Experiment Failure Analyst", icon: Activity, group: "Apps" },
+  { slug: "datasets", label: "Dataset Bias Auditor", icon: ShieldCheck, group: "Apps" },
+  { slug: "rag", label: "RAG Pipeline Debugger", icon: Network, group: "Apps" },
+  { slug: "model-cards", label: "Model Card Generator", icon: FileText, group: "Apps" },
+  { slug: "prompts", label: "Prompt Regression Tester", icon: FlaskConical, group: "Apps" },
+  { slug: "benchmarks", label: "Benchmark Suite", icon: Gauge, group: "Apps" },
+  { slug: "chunking", label: "Chunking Strategy Simulator", icon: Scissors, group: "RAG & Models" },
+  { slug: "embeddings", label: "Embedding Model Comparator", icon: Layers, group: "RAG & Models" },
+  { slug: "costs", label: "LLM Cost Estimator", icon: DollarSign, group: "RAG & Models" },
   {
-    to: "/finetune",
+    slug: "finetune",
     label: "Fine-tuning Readiness Checker",
     icon: GraduationCap,
     group: "RAG & Models",
   },
   {
-    to: "/audit-reports",
+    slug: "audit-reports",
     label: "AI Product Audit Reports",
     icon: ClipboardCheck,
     group: "RAG & Models",
@@ -75,10 +75,11 @@ export function CommandPalette({
               .filter((i) => i.group === g)
               .map((i) => (
                 <CommandItem
-                  key={i.to}
+                  key={"slug" in i ? i.slug : i.to}
                   value={i.label}
                   onSelect={() => {
-                    navigate({ to: i.to });
+                    if ("slug" in i) navigate({ to: "/tools/workbench/$slug", params: { slug: i.slug } });
+                    else navigate({ to: i.to });
                     onOpenChange(false);
                   }}
                 >
