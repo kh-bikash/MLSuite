@@ -57,6 +57,55 @@ function ToolPage({ tool }: { tool: LocalTool }) {
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const downloadPdf = async () => {
+    if (!report?.markdown) return;
+    try {
+      const { jsPDF } = await import("jspdf");
+      const pdf = new jsPDF({ unit: "pt", format: "a4" });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 54;
+      const textWidth = pageWidth - margin * 2;
+      let y = margin;
+      const nextPage = (height: number) => {
+        if (y + height > pageHeight - margin) {
+          pdf.addPage();
+          y = margin;
+        }
+      };
+      for (const rawLine of report.markdown.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line) {
+          y += 9;
+          continue;
+        }
+        const heading = line.startsWith("# ") || line.startsWith("## ");
+        const title = line.startsWith("# ");
+        const content = line.replace(/^#{1,2}\s+/, "").replace(/^>\s*/, "").replace(/^- \[ \] /, "[ ] ");
+        const fontSize = title ? 20 : heading ? 13 : 10;
+        const lineHeight = title ? 25 : heading ? 18 : 15;
+        pdf.setFont("helvetica", heading ? "bold" : "normal");
+        pdf.setFontSize(fontSize);
+        pdf.setTextColor(heading ? "#172554" : "#334155");
+        const wrapped = pdf.splitTextToSize(content, textWidth) as string[];
+        nextPage(wrapped.length * lineHeight + 6);
+        pdf.text(wrapped, margin, y, { lineHeightFactor: lineHeight / fontSize });
+        y += wrapped.length * lineHeight + (heading ? 8 : 3);
+      }
+      const pageCount = pdf.getNumberOfPages();
+      for (let page = 1; page <= pageCount; page++) {
+        pdf.setPage(page);
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor("#64748b");
+        pdf.text("Draft self-assessment · Review evidence before use", margin, pageHeight - 29);
+        pdf.text(`${page} / ${pageCount}`, pageWidth - margin, pageHeight - 29, { align: "right" });
+      }
+      pdf.save("ai-product-audit-report.pdf");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not create PDF.");
+    }
+  };
 
   return (
     <PublicToolLayout title={tool.title} category="ML workspace" description={tool.description}>
@@ -174,13 +223,24 @@ function ToolPage({ tool }: { tool: LocalTool }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">Result</h2>
             {report && (
-              <button
-                type="button"
-                onClick={download}
-                className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-secondary"
-              >
-                Download .md
-              </button>
+              <div className="flex gap-2">
+                {tool.slug === "audit-reports" && (
+                  <button
+                    type="button"
+                    onClick={downloadPdf}
+                    className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-secondary"
+                  >
+                    Download PDF
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={download}
+                  className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-secondary"
+                >
+                  Download .md
+                </button>
+              </div>
             )}
           </div>
           {!report ? (

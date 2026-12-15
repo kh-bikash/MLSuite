@@ -2,7 +2,7 @@
 
 [Open the live workspace](https://ml-suite.vercel.app/tools/workbench)
 
-ML Inspector AI includes eleven browser tools for ML engineering work and three quick utilities. The browser tools run without an account or API key. They process what you enter locally and let you download results as Markdown.
+ML Inspector AI includes eleven browser tools for ML engineering work and three quick utilities. The browser tools run without an account or API key. They process what you enter locally and let you download results as Markdown. The AI Product Audit Report also exports a PDF.
 
 ## Browser workspace
 
@@ -18,7 +18,7 @@ ML Inspector AI includes eleven browser tools for ML engineering work and three 
 | Embedding Model Comparator | Scores vectors you supply using cosine similarity, P@3, R@5, MRR, and nDCG@5. |
 | LLM Cost Estimator | Calculates monthly token costs using rates you supply. |
 | Fine-tuning Readiness | Gives a checklist-based recommendation for prompting, retrieval, or tuning experiments. |
-| AI Product Audit Report | Creates a Markdown self-assessment from supplied evidence and open risks. |
+| AI Product Audit Report | Creates a PDF or Markdown self-assessment from supplied evidence and open risks. |
 
 The [CSV Profiler](https://ml-suite.vercel.app/tools/csv-profiler), [Gradient Descent Explorer](https://ml-suite.vercel.app/tools/gradient-descent), and [Prompt Builder](https://ml-suite.vercel.app/tools/prompt-builder) are also available from the home page.
 

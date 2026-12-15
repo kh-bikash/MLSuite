@@ -918,7 +918,7 @@ export const LOCAL_TOOLS: LocalTool[] = [
     slug: "audit-reports",
     title: "AI Product Audit Report",
     description:
-      "Create a structured, downloadable self-assessment from supplied evidence and open risks. Review before any governance decision.",
+      "Create a structured PDF or Markdown self-assessment from supplied evidence and open risks. Review before any governance decision.",
     action: "Draft report",
     fields: [
       { key: "system", label: "System name", required: true },
