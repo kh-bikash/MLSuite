@@ -63,7 +63,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Debug, evaluate, audit, benchmark, and document AI systems. Eleven focused tools for ML engineers, in one calm workspace.",
+          "Debug, evaluate, audit, benchmark, and document AI systems. Fourteen tools for ML engineers, including three free browser tools.",
       },
       { name: "author", content: "ML Inspector AI" },
       { property: "og:title", content: "ML Inspector AI" },

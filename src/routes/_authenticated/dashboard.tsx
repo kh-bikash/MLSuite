@@ -159,6 +159,15 @@ function Dashboard() {
         </div>
       </div>
       <PageBody>
+        <section className="mb-8">
+          <h2 className="text-sm font-semibold">Free browser tools</h2>
+          <p className="mt-1 text-sm text-ink-soft">Quick tasks that run locally, without API keys.</p>
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            <Link to="/tools/csv-profiler" className="card-elevated p-4 text-sm font-medium hover:shadow-pop">CSV Profiler <span className="block mt-1 text-xs font-normal text-ink-soft">Inspect a local data file.</span></Link>
+            <Link to="/tools/gradient-descent" className="card-elevated p-4 text-sm font-medium hover:shadow-pop">Gradient Descent Explorer <span className="block mt-1 text-xs font-normal text-ink-soft">Visualize the learning rate.</span></Link>
+            <Link to="/tools/prompt-builder" className="card-elevated p-4 text-sm font-medium hover:shadow-pop">Prompt Builder <span className="block mt-1 text-xs font-normal text-ink-soft">Draft a structured prompt.</span></Link>
+          </div>
+        </section>
         <div className="mb-8 rounded-xl border bg-secondary/40 p-5">
           <h2 className="text-sm font-semibold">A quick place to begin</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">

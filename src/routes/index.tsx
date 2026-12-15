@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Debug failed runs, audit datasets, fix RAG pipelines, document models, benchmark and regression-test prompts. Eleven focused tools, one calm workspace.",
+          "Debug failed runs, audit datasets, and explore three free browser tools: CSV profiling, gradient descent, and prompt building. Fourteen tools, one workspace.",
       },
     ],
   }),
@@ -133,7 +133,7 @@ const features = [
 ];
 
 const stats = [
-  { v: "11", l: "focused apps" },
+  { v: "14", l: "tools to explore" },
   { v: "100%", l: "your data" },
   { v: "<2s", l: "AI verdicts" },
   { v: "∞", l: "test cases" },
@@ -321,8 +321,8 @@ function Landing() {
             transition={{ duration: 0.7, delay: 0.9 }}
             className="mx-auto mt-7 max-w-xl text-[17px] leading-relaxed text-ink-soft"
           >
-            Eleven focused applications for ML engineers, AI researchers, and product teams. One
-            calm, fast workspace.
+            Eleven workspace applications and three free browser tools for ML engineers, AI researchers,
+            and product teams.
           </motion.p>
 
           <motion.div
@@ -372,9 +372,28 @@ function Landing() {
             Paste a training log to investigate a failed run, upload a CSV to check for data bias,
             or enter a prompt to compare its results. Your saved work appears in the workspace after you sign in.
           </p>
-          <a href="#apps" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-            Browse the tools <ArrowRight className="h-4 w-4" />
+          <a href="#free-tools" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            Try the free tools <ArrowRight className="h-4 w-4" />
           </a>
+        </div>
+      </section>
+
+      <section id="free-tools" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-16">
+        <div className="mb-8">
+          <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-soft">Use now · no account required</div>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Three tools you can try right away.</h2>
+          <p className="mt-3 max-w-2xl text-sm text-ink-soft">Explore data, see a training concept in motion, or draft a clearer prompt. Everything runs in your browser.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Link to="/tools/csv-profiler" className="group rounded-2xl border border-border bg-surface p-6 transition hover:shadow-pop focus-visible:outline-2 focus-visible:outline-primary">
+            <FileText className="h-6 w-6" /><h3 className="mt-5 text-lg font-semibold">CSV Profiler</h3><p className="mt-2 text-sm leading-relaxed text-ink-soft">Find missing data, column types, and numeric ranges in a local CSV.</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-medium">Open tool <ArrowRight className="h-3 w-3" /></span>
+          </Link>
+          <Link to="/tools/gradient-descent" className="group rounded-2xl border border-border bg-surface p-6 transition hover:shadow-pop focus-visible:outline-2 focus-visible:outline-primary">
+            <Activity className="h-6 w-6" /><h3 className="mt-5 text-lg font-semibold">Gradient Descent Explorer</h3><p className="mt-2 text-sm leading-relaxed text-ink-soft">Adjust the learning rate and watch each step toward a minimum.</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-medium">Open tool <ArrowRight className="h-3 w-3" /></span>
+          </Link>
+          <Link to="/tools/prompt-builder" className="group rounded-2xl border border-border bg-surface p-6 transition hover:shadow-pop focus-visible:outline-2 focus-visible:outline-primary">
+            <Sparkles className="h-6 w-6" /><h3 className="mt-5 text-lg font-semibold">Prompt Builder</h3><p className="mt-2 text-sm leading-relaxed text-ink-soft">Turn a rough request into a structured, reusable prompt.</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-medium">Open tool <ArrowRight className="h-3 w-3" /></span>
+          </Link>
         </div>
       </section>
 
