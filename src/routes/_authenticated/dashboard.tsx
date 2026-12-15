@@ -153,12 +153,20 @@ function Dashboard() {
             transition={{ duration: 0.55, delay: 0.16 }}
             className="mt-3 max-w-xl text-sm text-ink-soft md:text-base"
           >
-            Six focused tools for debugging, evaluating, auditing, benchmarking, and documenting AI
-            systems — all in one calm workspace.
+            Choose a tool below to investigate a run, inspect data, test a prompt, or document a model.
+            Your saved analyses and recent work will appear here.
           </motion.p>
         </div>
       </div>
       <PageBody>
+        <div className="mb-8 rounded-xl border bg-secondary/40 p-5">
+          <h2 className="text-sm font-semibold">A quick place to begin</h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+            Have a failed training run? Open Experiment Failure Analyst and paste its logs. Working
+            with a dataset? Upload a CSV to Dataset Bias Auditor. Exploring an AI product idea?
+            Start with LLM Cost Estimator to compare likely costs.
+          </p>
+        </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {apps.map((app, i) => (
             <motion.div
@@ -194,7 +202,9 @@ function Dashboard() {
           <h2 className="mb-3 text-sm font-semibold tracking-tight">Recent activity</h2>
           <div className="card-elevated divide-y">
             {!recent || recent.length === 0 ? (
-              <div className="px-5 py-10 text-center text-sm text-ink-soft">No activity yet.</div>
+              <div className="px-5 py-10 text-center text-sm text-ink-soft">
+                Your recent analyses will appear here once you save your first item.
+              </div>
             ) : (
               recent.map((a: any) => (
                 <div key={a.id} className="flex items-center justify-between px-5 py-3 text-sm">

@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Debug failed runs, audit datasets, fix RAG pipelines, document models, benchmark and regression-test prompts. Six focused tools, one calm workspace.",
+          "Debug failed runs, audit datasets, fix RAG pipelines, document models, benchmark and regression-test prompts. Eleven focused tools, one calm workspace.",
       },
     ],
   }),
@@ -365,6 +365,19 @@ function Landing() {
         </motion.section>
       </div>
 
+      <section aria-label="Getting started" className="mx-auto max-w-6xl px-6 py-10">
+        <div className="rounded-2xl border border-border bg-surface/90 p-6 md:p-8">
+          <h2 className="text-xl font-semibold tracking-tight">Start with one question.</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-soft">
+            Paste a training log to investigate a failed run, upload a CSV to check for data bias,
+            or enter a prompt to compare its results. Your saved work appears in the workspace after you sign in.
+          </p>
+          <a href="#apps" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            Browse the tools <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
+      </section>
+
       {/* Stats */}
       <ZoomReveal className="mx-auto max-w-6xl px-6" from={0.96}>
         <div className="grid grid-cols-2 divide-y divide-border border-y border-border bg-background/40 backdrop-blur-sm md:grid-cols-4 md:divide-x md:divide-y-0">
@@ -446,7 +459,9 @@ function Landing() {
                   </div>
                 </div>
                 <h3 className="relative mt-8 text-[17px] font-semibold tracking-tight">
-                  {app.name}
+                  <Link to="/auth" className="after:absolute after:inset-0 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                    {app.name}
+                  </Link>
                 </h3>
                 <p className="relative mt-2 text-sm leading-relaxed text-ink-soft">{app.desc}</p>
                 <motion.div
