@@ -18,6 +18,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as ShareWorkbenchRouteImport } from './routes/share.workbench'
 import { Route as ToolsCsvProfilerRouteImport } from './routes/tools.csv-profiler'
 import { Route as ToolsGradientDescentRouteImport } from './routes/tools.gradient-descent'
 import { Route as ToolsPromptBuilderRouteImport } from './routes/tools.prompt-builder'
@@ -104,6 +105,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ShareWorkbenchRoute = ShareWorkbenchRouteImport.update({
+  id: '/share/workbench',
+  path: '/share/workbench',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ToolsCsvProfilerRoute = ToolsCsvProfilerRouteImport.update({
   id: '/tools/csv-profiler',
@@ -345,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/share/workbench': typeof ShareWorkbenchRoute
   '/tools/csv-profiler': typeof ToolsCsvProfilerRoute
   '/tools/gradient-descent': typeof ToolsGradientDescentRoute
   '/tools/prompt-builder': typeof ToolsPromptBuilderRoute
@@ -396,6 +403,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/share/workbench': typeof ShareWorkbenchRoute
   '/tools/csv-profiler': typeof ToolsCsvProfilerRoute
   '/tools/gradient-descent': typeof ToolsGradientDescentRoute
   '/tools/prompt-builder': typeof ToolsPromptBuilderRoute
@@ -449,6 +457,7 @@ export interface FileRoutesById {
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/share/workbench': typeof ShareWorkbenchRoute
   '/tools/csv-profiler': typeof ToolsCsvProfilerRoute
   '/tools/gradient-descent': typeof ToolsGradientDescentRoute
   '/tools/prompt-builder': typeof ToolsPromptBuilderRoute
@@ -502,6 +511,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reports'
     | '/settings'
+    | '/share/workbench'
     | '/tools/csv-profiler'
     | '/tools/gradient-descent'
     | '/tools/prompt-builder'
@@ -553,6 +563,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reports'
     | '/settings'
+    | '/share/workbench'
     | '/tools/csv-profiler'
     | '/tools/gradient-descent'
     | '/tools/prompt-builder'
@@ -605,6 +616,7 @@ export interface FileRouteTypes {
     | '/_authenticated/notifications'
     | '/_authenticated/reports'
     | '/_authenticated/settings'
+    | '/share/workbench'
     | '/tools/csv-profiler'
     | '/tools/gradient-descent'
     | '/tools/prompt-builder'
@@ -653,6 +665,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ShareWorkbenchRoute: typeof ShareWorkbenchRoute
   ToolsCsvProfilerRoute: typeof ToolsCsvProfilerRoute
   ToolsGradientDescentRoute: typeof ToolsGradientDescentRoute
   ToolsPromptBuilderRoute: typeof ToolsPromptBuilderRoute
@@ -725,6 +738,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/share/workbench': {
+      id: '/share/workbench'
+      path: '/share/workbench'
+      fullPath: '/share/workbench'
+      preLoaderRoute: typeof ShareWorkbenchRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/tools/csv-profiler': {
       id: '/tools/csv-profiler'
@@ -1111,6 +1131,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ShareWorkbenchRoute: ShareWorkbenchRoute,
   ToolsCsvProfilerRoute: ToolsCsvProfilerRoute,
   ToolsGradientDescentRoute: ToolsGradientDescentRoute,
   ToolsPromptBuilderRoute: ToolsPromptBuilderRoute,

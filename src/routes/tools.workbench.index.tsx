@@ -12,11 +12,13 @@ function WorkbenchIndex() {
     <PublicToolLayout
       title="ML Workspace"
       category="Eleven practical tools"
-      description="Analyze supplied data, compare results, and draft reports directly in your browser. Choose a tool to start with an editable example."
+      description="Import real logs, CSV files, response sets, vectors, and usage data. Run repeatable analyses, save work on this device, and export reports."
     >
       <p className="mb-6 max-w-3xl rounded-xl border border-border bg-secondary/50 p-4 text-sm text-ink-soft">
-        These tools use transparent calculations, checks, and templates. They do not call an AI
-        model or save your input to a server. Review each result before making decisions.
+        Core analyses run in your browser with no key. Prompt and benchmark tools can also call real
+        models when you supply an OpenRouter key. Those requests send your prompts and key through
+        this app to OpenRouter. Saved runs stay on this device. Review the method and evidence in
+        each result before making decisions.
       </p>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {LOCAL_TOOLS.map((tool, index) => (

@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PublicToolLayout } from "@/components/PublicToolLayout";
+import { getOpenRouterRates, runOpenRouterModel } from "@/lib/openrouter.functions";
+import { deleteRun, listSavedRuns, saveRun, type SavedWorkbenchRun } from "@/lib/workbench-storage";
 import {
   asMarkdown,
   findLocalTool,
@@ -30,15 +32,42 @@ function WorkbenchRoute() {
 }
 
 function ToolPage({ tool }: { tool: LocalTool }) {
-  const [input, setInput] = useState<ToolInput>({ ...tool.sample });
+  const [input, setInput] = useState<ToolInput>({});
   const [report, setReport] = useState<ToolReport | null>(null);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const [savedRuns, setSavedRuns] = useState<SavedWorkbenchRun[]>([]);
+  const [storageMessage, setStorageMessage] = useState("");
+  const [apiKey, setApiKey] = useState("");
+  const [modelIds, setModelIds] = useState("");
+  const [modelProgress, setModelProgress] = useState("");
+  const [priceStatus, setPriceStatus] = useState("");
+  const [shareUrl, setShareUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    setReady(true);
+    if (tool.slug === "rag") {
+      const transferred = sessionStorage.getItem("ml-workbench-rag-input");
+      if (transferred) {
+        try {
+          setInput(JSON.parse(transferred) as ToolInput);
+        } catch {
+          /* Ignore invalid local transfer. */
+        }
+        sessionStorage.removeItem("ml-workbench-rag-input");
+      }
+    }
+    listSavedRuns(tool.slug)
+      .then(setSavedRuns)
+      .catch(() => {
+        setStorageMessage("Local history is unavailable in this browser.");
+      });
+  }, [tool.slug]);
 
   const run = () => {
     try {
       setReport(tool.run(input));
+      setShareUrl("");
       setError("");
     } catch (caught) {
       setReport(null);
@@ -81,7 +110,10 @@ function ToolPage({ tool }: { tool: LocalTool }) {
         }
         const heading = line.startsWith("# ") || line.startsWith("## ");
         const title = line.startsWith("# ");
-        const content = line.replace(/^#{1,2}\s+/, "").replace(/^>\s*/, "").replace(/^- \[ \] /, "[ ] ");
+        const content = line
+          .replace(/^#{1,2}\s+/, "")
+          .replace(/^>\s*/, "")
+          .replace(/^- \[ \] /, "[ ] ");
         const fontSize = title ? 20 : heading ? 13 : 10;
         const lineHeight = title ? 25 : heading ? 18 : 15;
         pdf.setFont("helvetica", heading ? "bold" : "normal");
@@ -98,13 +130,273 @@ function ToolPage({ tool }: { tool: LocalTool }) {
         pdf.setFont("helvetica", "normal");
         pdf.setFontSize(8);
         pdf.setTextColor("#64748b");
-        pdf.text("Draft self-assessment · Review evidence before use", margin, pageHeight - 29);
+        pdf.text("Draft document · Review evidence before use", margin, pageHeight - 29);
         pdf.text(`${page} / ${pageCount}`, pageWidth - margin, pageHeight - 29, { align: "right" });
       }
-      pdf.save("ai-product-audit-report.pdf");
+      pdf.save(`${tool.slug}-report.pdf`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not create PDF.");
     }
+  };
+  const saveCurrentRun = async () => {
+    if (!report) return;
+    try {
+      await saveRun(tool.slug, input, report);
+      setSavedRuns(await listSavedRuns(tool.slug));
+      setStorageMessage("Saved in this browser.");
+    } catch {
+      setStorageMessage(
+        "Could not save locally. Check browser storage settings or available space.",
+      );
+    }
+  };
+
+  const importFile = async (key: string, file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 5_000_000) {
+      setError("Use a file smaller than 5 MB.");
+      return;
+    }
+    try {
+      const value = await file.text();
+      setInput((current) => ({
+        ...current,
+        [key]: value,
+        ...(key === "rates" ? { rateFetchedAt: "" } : {}),
+      }));
+      setReport(null);
+      setError("");
+    } catch {
+      setError("Could not read the selected file.");
+    }
+  };
+
+  const runRealModels = async () => {
+    const models = [
+      ...new Set(
+        modelIds
+          .split(/[,\n]/)
+          .map((value) => value.trim())
+          .filter(Boolean),
+      ),
+    ];
+    if (
+      !apiKey.trim() ||
+      !models.length ||
+      models.length > 3 ||
+      models.some((model) => !/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.:/-]+$/.test(model))
+    ) {
+      setError("Enter an OpenRouter key and 1–3 valid provider/model IDs.");
+      return;
+    }
+    const outputs: {
+      id: string;
+      prompt: string;
+      model: string;
+      response: string;
+      required?: string[];
+      forbidden?: string[];
+      durationMs: number;
+      inputTokens: number | null;
+      outputTokens: number | null;
+    }[] = [];
+    const mergeOutputs = () => {
+      if (tool.slug === "prompts") {
+        return {
+          ...input,
+          cases: JSON.stringify(
+            outputs.map(({ id, prompt, model, response, required, forbidden }) => ({
+              id,
+              prompt,
+              model,
+              response,
+              required,
+              forbidden,
+            })),
+            null,
+            2,
+          ),
+        };
+      }
+      const tasks = JSON.parse(input.tasks ?? "") as {
+        task: string;
+        responses?: Record<string, string>;
+      }[];
+      return {
+        ...input,
+        tasks: JSON.stringify(
+          tasks.map((task) => ({
+            ...task,
+            responses: {
+              ...(task.responses ?? {}),
+              ...Object.fromEntries(
+                outputs
+                  .filter((item) => item.id === task.task)
+                  .map((item) => [item.model, item.response]),
+              ),
+            },
+          })),
+          null,
+          2,
+        ),
+      };
+    };
+    try {
+      setError("");
+      const calls: { prompt: string; id: string; required?: string[]; forbidden?: string[] }[] = [];
+      if (tool.slug === "prompts") {
+        if ((input.cases ?? "").trim()) {
+          const raw = input.cases.trim();
+          const cases = raw.startsWith("[")
+            ? JSON.parse(raw)
+            : raw
+                .split(/\r?\n/)
+                .filter(Boolean)
+                .map((line) => JSON.parse(line));
+          if (!Array.isArray(cases)) throw new Error("Prompt cases must be a JSON array or JSONL.");
+          if (
+            cases.some(
+              (item) =>
+                !item ||
+                typeof item.id !== "string" ||
+                typeof item.prompt !== "string" ||
+                (item.required &&
+                  (!Array.isArray(item.required) ||
+                    item.required.some((value: unknown) => typeof value !== "string"))) ||
+                (item.forbidden &&
+                  (!Array.isArray(item.forbidden) ||
+                    item.forbidden.some((value: unknown) => typeof value !== "string"))),
+            )
+          )
+            throw new Error(
+              "Each prompt case needs id, prompt, and optional string assertion arrays.",
+            );
+          for (const item of cases)
+            calls.push({
+              prompt: item.prompt,
+              id: item.id,
+              required: item.required,
+              forbidden: item.forbidden,
+            });
+        } else calls.push({ prompt: input.prompt, id: "Single prompt" });
+      } else {
+        const tasks = JSON.parse(input.tasks ?? "");
+        if (!Array.isArray(tasks)) throw new Error("Benchmark tasks must be a JSON array.");
+        if (
+          tasks.some(
+            (task) =>
+              !task ||
+              typeof task.task !== "string" ||
+              typeof task.reference !== "string" ||
+              !task.reference.trim(),
+          )
+        )
+          throw new Error(
+            "Each benchmark task needs prompt text and a reference answer before model calls.",
+          );
+        for (const task of tasks) calls.push({ prompt: task.task, id: task.task });
+      }
+      if (
+        !calls.length ||
+        calls.length * models.length > 12 ||
+        calls.some(
+          (item) =>
+            typeof item.prompt !== "string" ||
+            !item.prompt.trim() ||
+            typeof item.id !== "string" ||
+            !item.id.trim(),
+        )
+      )
+        throw new Error(
+          "Supply 1–12 valid prompts; the total of prompts × models must be at most 12 per run.",
+        );
+      let completed = 0;
+      for (const call of calls)
+        for (const model of models) {
+          setModelProgress(`Running ${++completed}/${calls.length * models.length}: ${model}`);
+          const result = await runOpenRouterModel({ data: { apiKey, model, prompt: call.prompt } });
+          outputs.push({
+            id: call.id,
+            prompt: call.prompt,
+            model,
+            response: result.response,
+            required: call.required,
+            forbidden: call.forbidden,
+            durationMs: result.durationMs,
+            inputTokens: result.inputTokens,
+            outputTokens: result.outputTokens,
+          });
+        }
+      const next = mergeOutputs();
+      const analyzed = tool.run(next);
+      analyzed.sections = [
+        ...(analyzed.sections ?? []),
+        {
+          title: "Actual provider calls",
+          lines: outputs.map(
+            (item) =>
+              `${item.id} · ${item.model}: ${item.durationMs} ms, ${item.inputTokens ?? "?"} input tokens, ${item.outputTokens ?? "?"} output tokens`,
+          ),
+        },
+      ];
+      setInput(next);
+      setReport(analyzed);
+      setShareUrl("");
+    } catch (caught) {
+      if (outputs.length) {
+        const partial = mergeOutputs();
+        setInput(partial);
+        setReport(tool.run(partial));
+      }
+      setError(
+        `${caught instanceof Error ? caught.message : "Model run failed."}${outputs.length ? ` ${outputs.length} completed response(s) were kept.` : ""}`,
+      );
+    } finally {
+      setModelProgress("");
+    }
+  };
+  const loadLiveRates = async () => {
+    try {
+      const models = [
+        ...new Set(
+          (input.priceModels ?? "")
+            .split(/[,\n]/)
+            .map((value) => value.trim())
+            .filter(Boolean),
+        ),
+      ];
+      if (!models.length || models.length > 20)
+        throw new Error("Enter 1–20 OpenRouter model IDs to fetch rates.");
+      setPriceStatus("Fetching current rates…");
+      const result = await getOpenRouterRates({ data: { models } });
+      setInput((current) => ({
+        ...current,
+        rates: JSON.stringify(result.rates, null, 2),
+        rateFetchedAt: result.fetchedAt,
+      }));
+      setPriceStatus(
+        `Fetched from OpenRouter at ${new Date(result.fetchedAt).toLocaleString()}. Review provider terms before budgeting.`,
+      );
+      setReport(null);
+      setError("");
+    } catch (caught) {
+      setPriceStatus("");
+      setError(caught instanceof Error ? caught.message : "Could not fetch rates.");
+    }
+  };
+  const createShareLink = () => {
+    if (!report) return;
+    const payload = JSON.stringify({ title: tool.title, report });
+    const encoded = btoa(
+      Array.from(new TextEncoder().encode(payload), (byte) => String.fromCharCode(byte)).join(""),
+    );
+    if (encoded.length > 12_000) {
+      setError("This report is too large for a share link. Download Markdown instead.");
+      return;
+    }
+    setShareUrl(`${location.origin}/share/workbench#${encoded}`);
+    setCopied(false);
+    setError("");
   };
 
   return (
@@ -120,7 +412,9 @@ function ToolPage({ tool }: { tool: LocalTool }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold">Inputs</h2>
-              <p className="mt-1 text-sm text-ink-soft">Edit the example or enter your own data.</p>
+              <p className="mt-1 text-sm text-ink-soft">
+                Enter your data, import a file, or load an example to learn the format.
+              </p>
             </div>
             <div className="flex gap-2">
               <button
@@ -129,6 +423,7 @@ function ToolPage({ tool }: { tool: LocalTool }) {
                 onClick={() => {
                   setInput({ ...tool.sample });
                   setReport(null);
+                  setShareUrl("");
                   setError("");
                 }}
                 className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-secondary"
@@ -141,6 +436,7 @@ function ToolPage({ tool }: { tool: LocalTool }) {
                 onClick={() => {
                   setInput({});
                   setReport(null);
+                  setShareUrl("");
                   setError("");
                 }}
                 className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-secondary"
@@ -164,17 +460,34 @@ function ToolPage({ tool }: { tool: LocalTool }) {
                   <span className="ml-2 text-xs font-normal text-ink-soft">{field.hint}</span>
                 )}
                 {field.kind === "textarea" ? (
-                  <textarea
-                    value={input[field.key] ?? ""}
-                    onChange={(event) => setInput({ ...input, [field.key]: event.target.value })}
-                    rows={
-                      field.key === "csv" || field.key === "vectors" || field.key === "tasks"
-                        ? 12
-                        : 5
-                    }
-                    required={field.required}
-                    className="mt-2 w-full rounded-xl border border-border bg-background p-3 font-mono text-xs leading-relaxed outline-none focus:ring-2 focus:ring-ring"
-                  />
+                  <>
+                    <textarea
+                      value={input[field.key] ?? ""}
+                      onChange={(event) =>
+                        setInput({
+                          ...input,
+                          [field.key]: event.target.value,
+                          ...(field.key === "rates" ? { rateFetchedAt: "" } : {}),
+                        })
+                      }
+                      rows={
+                        field.key === "csv" || field.key === "vectors" || field.key === "tasks"
+                          ? 12
+                          : 5
+                      }
+                      required={field.required}
+                      className="mt-2 w-full rounded-xl border border-border bg-background p-3 font-mono text-xs leading-relaxed outline-none focus:ring-2 focus:ring-ring"
+                    />
+                    <span className="mt-2 block text-xs font-normal text-ink-soft">
+                      Import a UTF-8 text, CSV, or JSON file (up to 5 MB)
+                      <input
+                        type="file"
+                        accept=".txt,.log,.csv,.json,.jsonl,.md,text/*,application/json"
+                        className="mt-1 block w-full text-xs"
+                        onChange={(event) => void importFile(field.key, event.target.files?.[0])}
+                      />
+                    </span>
+                  </>
                 ) : field.kind === "select" ? (
                   <select
                     value={input[field.key] ?? field.options?.[0] ?? ""}
@@ -214,6 +527,69 @@ function ToolPage({ tool }: { tool: LocalTool }) {
               {error}
             </p>
           )}
+          {(tool.slug === "prompts" || tool.slug === "benchmarks") && (
+            <section className="mt-6 rounded-xl border border-border bg-background p-4">
+              <h3 className="text-sm font-semibold">Run real models (optional)</h3>
+              <p className="mt-1 text-xs text-ink-soft">
+                Use your own OpenRouter key. Prompts and the key pass through this app's server to
+                OpenRouter; the key is not saved. Provider charges may apply. Up to 12 calls per
+                run.
+              </p>
+              <label className="mt-3 block text-xs font-medium">
+                OpenRouter API key
+                <input
+                  type="password"
+                  autoComplete="off"
+                  value={apiKey}
+                  onChange={(event) => setApiKey(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-border bg-surface p-2 text-sm"
+                />
+              </label>
+              <label className="mt-3 block text-xs font-medium">
+                Model IDs (comma or newline separated; up to 3)
+                <textarea
+                  value={modelIds}
+                  onChange={(event) => setModelIds(event.target.value)}
+                  placeholder="provider/model-slug"
+                  rows={2}
+                  className="mt-1 w-full rounded-lg border border-border bg-surface p-2 text-sm"
+                />
+              </label>
+              <button
+                type="button"
+                disabled={!ready || Boolean(modelProgress)}
+                onClick={() => void runRealModels()}
+                className="mt-3 rounded-full border border-border px-4 py-2 text-xs font-medium hover:bg-secondary disabled:opacity-50"
+              >
+                Run with OpenRouter
+              </button>
+              {modelProgress && (
+                <p role="status" className="mt-2 text-xs">
+                  {modelProgress}
+                </p>
+              )}
+            </section>
+          )}
+          {tool.slug === "costs" && (
+            <div className="mt-5">
+              <button
+                type="button"
+                disabled={!ready || priceStatus === "Fetching current rates…"}
+                onClick={() => void loadLiveRates()}
+                className="rounded-full border border-border px-4 py-2 text-xs font-medium hover:bg-secondary disabled:opacity-50"
+              >
+                Fetch current OpenRouter rates
+              </button>
+              {priceStatus && (
+                <p role="status" className="mt-2 text-xs text-ink-soft">
+                  {priceStatus}
+                </p>
+              )}
+            </div>
+          )}
+          <p className="mt-5 text-xs text-ink-soft">
+            Inputs stay in this browser. Use Save run to keep an analysis on this device.
+          </p>
         </section>
 
         <section
@@ -223,8 +599,39 @@ function ToolPage({ tool }: { tool: LocalTool }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">Result</h2>
             {report && (
-              <div className="flex gap-2">
-                {tool.slug === "audit-reports" && (
+              <div className="flex flex-wrap gap-2">
+                {tool.slug === "benchmarks" && (
+                  <button
+                    type="button"
+                    onClick={createShareLink}
+                    className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-secondary"
+                  >
+                    Create read-only link
+                  </button>
+                )}
+                {report.transfer && (
+                  <Link
+                    to="/tools/workbench/$slug"
+                    params={{ slug: "rag" }}
+                    onClick={() =>
+                      sessionStorage.setItem(
+                        "ml-workbench-rag-input",
+                        JSON.stringify(report.transfer),
+                      )
+                    }
+                    className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-secondary"
+                  >
+                    Send chunks to RAG
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void saveCurrentRun()}
+                  className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-secondary"
+                >
+                  Save run
+                </button>
+                {report.markdown && (
                   <button
                     type="button"
                     onClick={downloadPdf}
@@ -314,8 +721,89 @@ function ToolPage({ tool }: { tool: LocalTool }) {
               )}
             </>
           )}
+          {shareUrl && (
+            <div className="mt-5 rounded-xl bg-secondary/50 p-3 text-xs">
+              <p>
+                Anyone with this link can read the report. Its contents are encoded in the URL; no
+                report is stored on a server.
+              </p>
+              <input
+                aria-label="Read-only report link"
+                readOnly
+                value={shareUrl}
+                onFocus={(event) => event.target.select()}
+                className="mt-2 w-full rounded-lg border border-border bg-background p-2 font-mono"
+              />
+              <button
+                type="button"
+                className="mt-2 font-medium underline"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(shareUrl);
+                    setCopied(true);
+                  } catch {
+                    setError("Could not copy automatically. Select and copy the link above.");
+                  }
+                }}
+              >
+                {copied ? "Copied" : "Copy link"}
+              </button>
+            </div>
+          )}
         </section>
       </div>
+      <section className="mt-6 rounded-2xl border border-border bg-surface p-6">
+        <h2 className="text-lg font-semibold">Saved runs on this device</h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          Saved only in this browser. Export a report before clearing browser data or changing
+          devices.
+        </p>
+        {storageMessage && (
+          <p role="status" className="mt-3 text-sm">
+            {storageMessage}
+          </p>
+        )}
+        {savedRuns.length ? (
+          <ul className="mt-4 divide-y divide-border">
+            {savedRuns.map((run) => (
+              <li
+                key={run.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+              >
+                <span>
+                  {new Date(run.createdAt).toLocaleString()} · {run.report.summary.slice(0, 110)}
+                </span>
+                <span className="flex gap-3">
+                  <button
+                    type="button"
+                    className="font-medium underline"
+                    onClick={() => {
+                      setInput(run.input);
+                      setReport(run.report);
+                      setShareUrl("");
+                      setError("");
+                    }}
+                  >
+                    Open
+                  </button>
+                  <button
+                    type="button"
+                    className="text-destructive underline"
+                    onClick={async () => {
+                      await deleteRun(run.id);
+                      setSavedRuns(await listSavedRuns(tool.slug));
+                    }}
+                  >
+                    Delete
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-ink-soft">No saved runs yet.</p>
+        )}
+      </section>
     </PublicToolLayout>
   );
 }

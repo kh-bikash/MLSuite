@@ -83,7 +83,7 @@ const apps = [
     slug: "prompts",
     icon: FlaskConical,
     name: "Prompt Regression Tester",
-    desc: "Check supplied responses for required and forbidden text.",
+    desc: "Run real models or import responses for repeatable checks.",
     tag: "Core",
   },
   {
@@ -91,7 +91,7 @@ const apps = [
     slug: "benchmarks",
     icon: Gauge,
     name: "Benchmark Suite",
-    desc: "Score supplied responses against reference answers.",
+    desc: "Score real model responses against labeled tasks.",
     tag: "Core",
   },
   {
@@ -99,7 +99,7 @@ const apps = [
     slug: "chunking",
     icon: Scissors,
     name: "Chunking Strategy Simulator",
-    desc: "Compare four chunking strategies for a query.",
+    desc: "Test chunking strategies on labeled retrieval questions.",
     tag: "New",
   },
   {
@@ -115,7 +115,7 @@ const apps = [
     slug: "costs",
     icon: DollarSign,
     name: "LLM Cost Estimator",
-    desc: "Compare monthly costs using rates you enter.",
+    desc: "Estimate from real usage and current OpenRouter rates.",
     tag: "New",
   },
   {
@@ -139,15 +139,15 @@ const apps = [
 const features = [
   { icon: Command, title: "Direct access", desc: "Open all eleven workspace tools without signing in." },
   { icon: Zap, title: "Immediate results", desc: "Run transparent checks and calculations in your browser." },
-  { icon: Lock, title: "Local input", desc: "The browser tools do not send your input to an AI service." },
-  { icon: History, title: "Download results", desc: "Keep a Markdown copy of your analysis or report." },
+  { icon: Lock, title: "Local by default", desc: "Core checks run on your device; optional model requests use your own key." },
+  { icon: History, title: "Save and export", desc: "Keep runs on this device and export Markdown or PDF reports." },
 ];
 
 const stats = [
   { v: "14", l: "tools to explore" },
   { v: "11", l: "browser workbench tools" },
   { v: "3", l: "quick tools" },
-  { v: "0", l: "API keys needed" },
+  { v: "0", l: "keys for core analysis" },
 ];
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1];

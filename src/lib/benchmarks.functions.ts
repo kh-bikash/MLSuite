@@ -1,9 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { generateText, Output } from "ai";
 import { z } from "zod";
-import { createAiGatewayProvider } from "./ai-gateway.server";
 import type { Database } from "@/integrations/supabase/types";
 
 const Task = z.object({
@@ -11,27 +9,6 @@ const Task = z.object({
   prompt: z.string().min(1),
   reference: z.string().optional().default(""),
   category: z.string().optional().default("general"),
-});
-
-const ResultSchema = z.object({
-  scores: z.array(
-    z.object({
-      model: z.string(),
-      task_id: z.string(),
-      score: z.number().min(0).max(100),
-      rationale: z.string(),
-    }),
-  ),
-  leaderboard: z.array(
-    z.object({
-      model: z.string(),
-      avg_score: z.number(),
-      strengths: z.array(z.string()),
-      weaknesses: z.array(z.string()),
-      rank: z.number(),
-    }),
-  ),
-  summary: z.string(),
 });
 
 const ImportSchema = z.object({
@@ -203,83 +180,9 @@ export const shareBenchmark = createServerFn({ method: "POST" })
 export const runBenchmark = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d: { id: string }) => d)
-  .handler(async ({ data, context }) => {
-    const t0 = Date.now();
-    const { data: bench, error } = await context.supabase
-      .from("benchmarks")
-      .select("*")
-      .eq("id", data.id)
-      .single();
-    if (error || !bench) throw new Error("Benchmark not found");
-
-    const apiKey = process.env.OPENAI_API_KEY!;
-    const provider = createAiGatewayProvider(apiKey);
-    const judge = provider.chatModel("meta/llama-3.1-70b-instruct");
-
-    const tasks = (bench.tasks as any[]).map((t) => Task.parse(t));
-    const models: string[] = bench.models as string[];
-
-    const prompt = `You are evaluating ${models.length} AI models on a benchmark suite of ${tasks.length} tasks.
-
-Benchmark: ${bench.name}
-Category: ${bench.category}
-Metrics requested: ${(bench.metrics as string[]).join(", ") || "quality, correctness, helpfulness"}
-
-Models under evaluation: ${models.join(", ")}
-
-Tasks:
-${tasks.map((t, i) => `${i + 1}. [${t.id}] (${t.category}) ${t.prompt}${t.reference ? `\n   Reference: ${t.reference}` : ""}`).join("\n")}
-
-Simulate plausible responses for each model on each task based on their known capabilities, then score each (0-100) against the reference and produce a ranked leaderboard with strengths and weaknesses per model. Be calibrated and realistic.
-
-IMPORTANT: You MUST respond ONLY with valid JSON matching the requested schema. Do not include markdown blocks (\`\`\`json) or any conversational text.`;
-
-    const result = await generateText({
-      model: judge,
-      prompt,
-      output: Output.object({ schema: ResultSchema }),
-    });
-    const resultData = result.output as z.infer<typeof ResultSchema>;
-
-    const duration_ms = Date.now() - t0;
-    const { data: run, error: runErr } = await context.supabase
-      .from("benchmark_runs")
-      .insert({
-        user_id: context.userId,
-        benchmark_id: bench.id,
-        status: "completed",
-        summary: { summary: resultData.summary, models, task_count: tasks.length } as any,
-        results: resultData.scores as any,
-        leaderboard: resultData.leaderboard as any,
-        duration_ms,
-      })
-      .select()
-      .single();
-    if (runErr) throw new Error(runErr.message);
-
-    await context.supabase.from("audit_log").insert({
-      user_id: context.userId,
-      action: "run",
-      entity_type: "benchmark",
-      entity_id: bench.id,
-      entity_label: bench.name,
-      changes: { run_id: run.id, duration_ms } as any,
-    });
-
-    const winner = resultData.leaderboard[0];
-    await context.supabase.from("notifications").insert({
-      user_id: context.userId,
-      kind: "benchmark_run",
-      title: `Benchmark "${bench.name}" finished`,
-      body: winner
-        ? `${winner.model} ranked #1 with avg ${Math.round(winner.avg_score)} across ${tasks.length} tasks.`
-        : `Run completed in ${duration_ms}ms across ${models.length} models.`,
-      link: `/benchmarks/${bench.id}/runs/${run.id}`,
-    });
-
-    return run;
+  .handler(async (): Promise<{ id: string }> => {
+    throw new Error("Legacy simulated runs are retired. Use ML Workspace with actual model responses.");
   });
-
 // Public (no-auth) accessor for shared benchmarks
 export const getSharedBenchmark = createServerFn({ method: "GET" })
   .validator((d: { token: string }) => d)

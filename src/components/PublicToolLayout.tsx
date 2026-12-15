@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 const tools = [
+  { to: "/tools/workbench", label: "ML Workspace" },
   { to: "/tools/csv-profiler", label: "CSV Profiler" },
   { to: "/tools/gradient-descent", label: "Gradient Descent" },
   { to: "/tools/prompt-builder", label: "Prompt Builder" },
@@ -50,7 +51,8 @@ export function PublicToolLayout({
         <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-soft">{description}</p>
         <p className="mt-2 text-xs text-ink-soft">
-          Runs in your browser. No account or API key needed.
+          Core analyses run in your browser without an account or API key. Optional model calls
+          require your own key.
         </p>
         <div className="mt-10">{children}</div>
       </main>
